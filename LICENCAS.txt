@@ -1,0 +1,10 @@
+Rota Certa - Ismael Fernandes. Licença GPL-3.0 (https://www.gnu.org/licenses/gpl-3.0.html).
+
+Dados usados em Dados.lua (só os números; nenhum código, desenho ou imagem foi copiado):
+- OneForAll (GPL-3.0): comprimento de cada voo, tirado das tabelas do cliente (TaxiNodes, TaxiPath, TaxiPathNode), posição das docas e entradas de masmorra.
+- Azeroth Tripview 1.16.3, Copyright (C) 2026 Cloverdev (GPL-3.0): duração e horário dos barcos, zepelins e do Deeprun Tram.
+  https://www.curseforge.com/wow/addons/tripview
+- QuestieDB (GPL-3.0): posição dos mestres de voo e estalajadeiros.
+- Carbonite v12.1.0, Copyright 2007-2012 Carbon Based Creations, LLC e comunidade (GPL-3.0): passagens a pé entre as zonas.
+  https://github.com/IrcDirk/Carbonite-Classic
+As imagens do mapa são as do próprio jogo. Os ícones foram desenhados para este addon.

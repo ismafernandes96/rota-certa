@@ -1,0 +1,82 @@
+# Publica uma versão nova no CurseForge sempre que o "## Version:" do RotaCerta.toc muda na main.
+# A versão do jogo sai do último número do "## Interface" (16001 -> 1.60.1, WoW Forever).
+# (Também dá para publicar na mão: aba Actions > Publicar no CurseForge > Run workflow.)
+# Precisa, nas configurações do repositório (Settings > Secrets and variables > Actions):
+#   Secret   CF_API_TOKEN     token de API do CurseForge (curseforge.com > conta > API tokens)
+#   Variable CF_PROJECT_ID    número do projeto (aparece em "About This Project")
+#   Variable CF_GAME_VERSION  (opcional) nome da versão do jogo no CurseForge. Se não existir, sai do
+#                             "## Interface" do .toc: 16001 -> "1.60.1" (a versão do WoW Forever)
+name: Publicar no CurseForge
+
+on:
+  push:
+    branches: [main]
+    paths: ['RotaCerta.toc']
+  workflow_dispatch:
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Versão nova?
+        id: versao
+        run: |
+          v=$(grep -m1 '^## Version:' RotaCerta.toc | sed 's/## Version:[[:space:]]*//' | tr -d '\r ')
+          antes=$(git show HEAD^:RotaCerta.toc 2>/dev/null | grep -m1 '^## Version:' | sed 's/## Version:[[:space:]]*//' | tr -d '\r ' || true)
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          if [ "$v" != "$antes" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "publicar=sim" >> "$GITHUB_OUTPUT"; echo "Publicando $v (antes: $antes)"
+          else
+            echo "publicar=nao" >> "$GITHUB_OUTPUT"; echo "Versão não mudou ($v): nada a publicar"
+          fi
+
+      - name: Montar o zip (pasta RotaCerta)
+        if: steps.versao.outputs.publicar == 'sim'
+        env:
+          VERSAO: ${{ steps.versao.outputs.v }}
+        run: |
+          mkdir -p build/RotaCerta
+          rsync -a --exclude='.git*' --exclude='build' ./ build/RotaCerta/
+          cd build && zip -rq "../Rota-Certa-${VERSAO}.zip" RotaCerta
+
+      - name: Notas da versão (do LEIAME.md)
+        if: steps.versao.outputs.publicar == 'sim'
+        env:
+          VERSAO: ${{ steps.versao.outputs.v }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          versao = os.environ["VERSAO"]
+          texto = open("LEIAME.md", encoding="utf-8").read()
+          m = re.search(r"## Novidades da " + re.escape(versao) + r"\n(.*?)(?=\n## |\Z)", texto, re.S)
+          open("changelog.md", "w", encoding="utf-8").write(m.group(1).strip() if m else "Versão " + versao)
+          PY
+
+      - name: Enviar ao CurseForge
+        if: steps.versao.outputs.publicar == 'sim'
+        env:
+          VERSAO: ${{ steps.versao.outputs.v }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
+          CF_GAME_VERSION: ${{ vars.CF_GAME_VERSION }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CF_GAME_VERSION:-}" ]; then
+            i=$(grep -m1 '^## Interface:' RotaCerta.toc | grep -o '[0-9]*' | tail -1)
+            CF_GAME_VERSION="$((i / 10000)).$(((i % 10000) / 100)).$((i % 100))"
+          fi
+          echo "Versão do jogo: $CF_GAME_VERSION"
+          versoes=$(curl -sf -H "X-Api-Token: $CF_API_TOKEN" https://wow.curseforge.com/api/game/versions)
+          gv=$(echo "$versoes" | jq --arg n "$CF_GAME_VERSION" '[.[] | select(.name == $n) | .id]')
+          if [ "$gv" = "[]" ]; then echo "Versão do jogo '$CF_GAME_VERSION' não encontrada no CurseForge"; exit 1; fi
+          metadata=$(jq -n --rawfile cl changelog.md --arg dn "Rota Certa ${VERSAO}" --argjson gv "$gv" \
+            '{changelog: $cl, changelogType: "markdown", displayName: $dn, gameVersions: $gv, releaseType: "release"}')
+          curl -sf -H "X-Api-Token: $CF_API_TOKEN" \
+            --form-string "metadata=$metadata" \
+            -F "file=@Rota-Certa-${VERSAO}.zip" \
+            "https://wow.curseforge.com/api/projects/$CF_PROJECT_ID/upload-file"
+          echo "Enviado ao CurseForge."
