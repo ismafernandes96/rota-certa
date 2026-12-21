@@ -13,6 +13,12 @@ Mapa com os grifos, barcos e zepelins do WoW Forever. Escolha aonde quer chegar 
 - **Barco, zepelim e bonde:** o horário pelo relógio do servidor. Saindo de outro lugar, usa a espera média.
 - **No chão:** estimativa (marcada com "~"), pela distância e pela sua velocidade.
 
+## Novidades da 1.2.0
+- Visual em alta definição: linhas da rota lisas, com borda suave e sombra macia, sem serrilhado nas curvas.
+- Tracejado dos barcos e zepelins com pontas arredondadas.
+- Ícones com o dobro da resolução e filtro suave; o mapa e os ícones não "tremem" ao arrastar.
+- As zonas coloridas aparecem mais cedo ao dar zoom.
+
 ## Novidades da 1.1.0
 - Nome novo: Rota Certa (antes, Rota Rápida).
 - O fundo agora é o mapa-múndi do próprio jogo; ao aproximar, aparecem as zonas coloridas com as divisas.

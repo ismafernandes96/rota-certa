@@ -25,6 +25,17 @@ local viajante, trilha, trilhaTotal
 local COR = { voo = { 1, 0.8, 0.18 }, barco = { 0.3, 0.74, 1 }, zepelim = { 0.82, 0.55, 1 }, bonde = { 0.85, 0.85, 0.9 }, chao = { 0.42, 1, 0.38 }, pedra = { 0.35, 1, 0.9 } }
 Mp.COR = COR
 
+-- imagens sem "pular" de pixel em pixel ao mover e redimensionar: tudo fica mais liso
+local function Suave(t)
+    if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+    return t
+end
+ns.Suave = Suave
+local function Imagem(t, arquivo)
+    t:SetTexture(IC .. arquivo, nil, nil, "TRILINEAR")
+    return Suave(t)
+end
+
 local function ParaTela(cont, x, y)
     local r = REC[cont]
     return r.u0 + (r.y1 - y) * r.s, r.v0 + (r.x1 - x) * r.s
@@ -54,7 +65,8 @@ local function PorImagem(pai, mapa, u, v, su, sv, mascara)
     su, sv = su / c.layerWidth, sv / c.layerHeight -- su, sv chegam como o tamanho total
     for i, id in ipairs(arq) do
         local t = pai:CreateTexture(nil, "BACKGROUND")
-        t:SetTexture(id)
+        t:SetTexture(id, nil, nil, "TRILINEAR")
+        Suave(t)
         if mascara then t:AddMaskTexture(mascara) end
         tiles[#tiles + 1] = { t = t, u = u + (i - 1) % colunas * c.tileWidth * su, v = v + math.floor((i - 1) / colunas) * c.tileHeight * sv,
             w = c.tileWidth * su, h = c.tileHeight * sv }
@@ -90,7 +102,7 @@ local function PorTiles(k)
         t.t:ClearAllPoints()
         t.t:SetPoint("TOPLEFT", tela, "CENTER", (t.u - LARG_M / 2) * k, (ALT_M / 2 - t.v) * k)
     end
-    local a = math.max(0, math.min(1, (zoom - 1.3) / 0.6))
+    local a = math.max(0, math.min(1, (zoom - 1.12) / 0.35))
     for _, q in ipairs(camadaCont) do q:SetAlpha(a); q:SetShown(a > 0) end
 end
 
@@ -124,11 +136,11 @@ local function CriarPino(d)
     p:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     p.icone = p:CreateTexture(nil, "ARTWORK")
     p.icone:SetAllPoints()
-    p.icone:SetTexture(IC .. d.tipo)
+    Imagem(p.icone, d.tipo)
     p.brilho = p:CreateTexture(nil, "OVERLAY")
     p.brilho:SetPoint("TOPLEFT", -4, 4)
     p.brilho:SetPoint("BOTTOMRIGHT", 4, -4)
-    p.brilho:SetTexture(IC .. "anel")
+    Imagem(p.brilho, "anel")
     p.brilho:Hide()
     p:SetScript("OnEnter", function(s) Focar(s, true) end)
     p:SetScript("OnLeave", function(s) Focar(s, false) end)
@@ -179,20 +191,31 @@ local function PorPinos(k)
 end
 
 ------------------------------------------------------------------ linhas da rota
+local function NovaLinha(camada, sub, arquivo)
+    local l = linhas:CreateLine(nil, camada, nil, sub)
+    l:SetTexture(IC .. arquivo, nil, nil, "TRILINEAR")
+    return Suave(l)
+end
 local function Linha(i)
     local l = usadas[i]
     if not l then
-        l = { sombra = linhas:CreateLine(nil, "BACKGROUND"), cor = linhas:CreateLine(nil, "ARTWORK"), luz = linhas:CreateLine(nil, "OVERLAY") }
+        l = { sombra = NovaLinha("BACKGROUND", 0, "sombra"), cor = NovaLinha("ARTWORK", 0, "traco") }
         usadas[i] = l
     end
-    l.sombra:Show(); l.cor:Show(); l.luz:Show()
+    l.sombra:Show(); l.cor:Show()
     return l
 end
-local function Por(t, x1, y1, x2, y2, grossura, r, g, b, a)
+-- cada pedaço passa um pouco do ponto, para as emendas da curva não aparecerem
+local function Por(t, x1, y1, x2, y2, grossura, r, g, b, a, sobra)
+    if sobra then
+        local dx, dy = x2 - x1, y2 - y1
+        local d = math.sqrt(dx * dx + dy * dy)
+        if d > 0 then dx, dy = dx / d * sobra, dy / d * sobra; x1, y1, x2, y2 = x1 - dx, y1 - dy, x2 + dx, y2 + dy end
+    end
     t:SetStartPoint("CENTER", tela, x1, y1)
     t:SetEndPoint("CENTER", tela, x2, y2)
     t:SetThickness(grossura)
-    t:SetColorTexture(r, g, b, a)
+    t:SetVertexColor(r, g, b, a)
 end
 -- curva suave entre dois pontos: f vai de 0 a 1
 local ARCO = { voo = 0.1, barco = 0.13, zepelim = 0.13, bonde = 0.12, pedra = 0.16, chao = 0 }
@@ -216,15 +239,14 @@ local function PorRota(k)
             local d = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
             if d > 1 then
                 local arco = ARCO[p.modo]
-                local partes = arco == 0 and 1 or math.max(4, math.min(22, math.floor(d / 11)))
+                local partes = arco == 0 and 1 or math.max(6, math.min(48, math.floor(d / 6)))
                 local px, py = x1, y1
                 for j = 1, partes do
                     local x, y = Curva(x1, y1, x2, y2, arco, j / partes)
                     n = n + 1
                     local l = Linha(n)
-                    Por(l.sombra, px, py, x, y, 7, 0.1, 0.05, 0.02, 0.85)
-                    Por(l.cor, px, py, x, y, 4, c[1], c[2], c[3], 1)
-                    Por(l.luz, px, py, x, y, 1.2, 1, 1, 1, 0.55)
+                    Por(l.sombra, px, py, x, y, 13, 0.06, 0.03, 0.01, 0.9, 1.2)
+                    Por(l.cor, px, py, x, y, 7, c[1], c[2], c[3], 1, 0.8)
                     local comp = math.sqrt((x - px) ^ 2 + (y - py) ^ 2)
                     trilha[#trilha + 1] = { x1 = px, y1 = py, x2 = x, y2 = y, ini = trilhaTotal, comp = comp, modo = p.modo }
                     trilhaTotal = trilhaTotal + comp
@@ -238,7 +260,7 @@ local function PorRota(k)
                         s = CreateFrame("Frame", nil, tela)
                         s:SetSize(19, 19)
                         s:SetFrameLevel(tela:GetFrameLevel() + 20)
-                        s.f = s:CreateTexture(nil, "ARTWORK"); s.f:SetAllPoints(); s.f:SetTexture(IC .. "bola")
+                        s.f = s:CreateTexture(nil, "ARTWORK"); s.f:SetAllPoints(); Imagem(s.f, "bola")
                         s.t = ns.Texto(s, 12, 0.05, 0.04, 0.02); s.t:SetPoint("CENTER", 0, 0); s.t:SetShadowColor(0, 0, 0, 0)
                         selos[m] = s
                     end
@@ -251,7 +273,7 @@ local function PorRota(k)
             end
         end
     end
-    for i = n + 1, #usadas do usadas[i].sombra:Hide(); usadas[i].cor:Hide(); usadas[i].luz:Hide() end
+    for i = n + 1, #usadas do usadas[i].sombra:Hide(); usadas[i].cor:Hide() end
     for i = m + 1, #selos do selos[i]:Hide() end
     viajante:SetShown(trilhaTotal > 30)
     viajante.i, viajante.modo = 1, nil
@@ -269,7 +291,7 @@ local function Andar(v, passou)
     if v.onde < t.ini then v.i = 1; t = trilha[1] end
     while trilha[v.i + 1] and v.onde > t.ini + t.comp do v.i = v.i + 1; t = trilha[v.i] end
     local f = math.max(0, math.min(1, (v.onde - t.ini) / math.max(t.comp, 0.01)))
-    if t.modo ~= v.modo then v.modo = t.modo; v.ic:SetTexture(IC .. t.modo) end
+    if t.modo ~= v.modo then v.modo = t.modo; Imagem(v.ic, t.modo) end
     v:SetPoint("CENTER", tela, "CENTER", t.x1 + (t.x2 - t.x1) * f, t.y1 + (t.y2 - t.y1) * f)
 end
 local function CriarViajante()
@@ -278,7 +300,7 @@ local function CriarViajante()
     viajante:SetFrameLevel(tela:GetFrameLevel() + 28)
     viajante.luz = viajante:CreateTexture(nil, "BACKGROUND")
     viajante.luz:SetPoint("TOPLEFT", -9, 9); viajante.luz:SetPoint("BOTTOMRIGHT", 9, -9)
-    viajante.luz:SetTexture(IC .. "brilho"); viajante.luz:SetVertexColor(1, 0.9, 0.5, 0.9)
+    Imagem(viajante.luz, "brilho"); viajante.luz:SetVertexColor(1, 0.9, 0.5, 0.9)
     viajante.ic = viajante:CreateTexture(nil, "ARTWORK"); viajante.ic:SetAllPoints()
     viajante.i = 1
     viajante:Hide()
@@ -297,15 +319,15 @@ local function PorFracas(k)
                     local b = t[i % #t + 1]
                     local x1, y1 = Pixel(a[2], a[3], a[4], k)
                     local x2, y2 = Pixel(b[2], b[3], b[4], k)
-                    local tracos = math.floor(math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2) / zoom / 11)
+                    local tracos = math.floor(math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2) / zoom / 10)
                     for j = 0, tracos - 1 do
                         n = n + 1
                         local l = fracas[n]
-                        if not l then l = linhas:CreateLine(nil, "BACKGROUND", nil, -5); fracas[n] = l end
-                        local ax, ay = Curva(x1, y1, x2, y2, ARCO.barco, (j + 0.2) / tracos)
-                        local bx, by = Curva(x1, y1, x2, y2, ARCO.barco, (j + 0.75) / tracos)
-                        if t.tipo == "barco" then Por(l, ax, ay, bx, by, 2, 0.07, 0.17, 0.32, 0.75)
-                        else Por(l, ax, ay, bx, by, 2, 0.28, 0.1, 0.36, 0.75) end
+                        if not l then l = NovaLinha("BACKGROUND", -5, "tracinho"); fracas[n] = l end
+                        local ax, ay = Curva(x1, y1, x2, y2, ARCO.barco, (j + 0.15) / tracos)
+                        local bx, by = Curva(x1, y1, x2, y2, ARCO.barco, (j + 0.8) / tracos)
+                        if t.tipo == "barco" then Por(l, ax, ay, bx, by, 3.5, 0.06, 0.16, 0.32, 0.8)
+                        else Por(l, ax, ay, bx, by, 3.5, 0.27, 0.09, 0.36, 0.8) end
                         l:Show()
                     end
                 end
@@ -321,7 +343,7 @@ local function Ponta(chave, d, arquivo, tam, dy, k)
         p = CreateFrame("Frame", nil, tela)
         p:SetSize(tam, tam)
         p:SetFrameLevel(tela:GetFrameLevel() + 25)
-        p.t = p:CreateTexture(nil, "OVERLAY"); p.t:SetAllPoints(); p.t:SetTexture(IC .. arquivo)
+        p.t = p:CreateTexture(nil, "OVERLAY"); p.t:SetAllPoints(); Imagem(p.t, arquivo)
         ponta[chave] = p
     end
     local x, y = Pixel(d.cont, d.x, d.y, k)
