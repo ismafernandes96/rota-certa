@@ -8,11 +8,13 @@
 #                             "## Interface" do .toc: 16001 -> "1.60.1" (a versão do WoW Forever)
 name: Publicar no CurseForge
 
+# Por enquanto só na mão (aba Actions > Run workflow): o token CF_API_TOKEN ainda não foi colocado neste repositório.
+# Quando colocar, volte o gatilho de push abaixo.
 on:
-  push:
-    branches: [main]
-    paths: ['RotaCerta.toc']
   workflow_dispatch:
+#  push:
+#    branches: [main]
+#    paths: ['RotaCerta.toc']
 
 jobs:
   publicar:
@@ -40,7 +42,7 @@ jobs:
           VERSAO: ${{ steps.versao.outputs.v }}
         run: |
           mkdir -p build/RotaCerta
-          rsync -a --exclude='.git*' --exclude='build' ./ build/RotaCerta/
+          rsync -a --exclude='.git*' --exclude='.imagens' --exclude='build' ./ build/RotaCerta/
           cd build && zip -rq "../Rota-Certa-${VERSAO}.zip" RotaCerta
 
       - name: Notas da versão (do LEIAME.md)
