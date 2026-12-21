@@ -2,7 +2,7 @@
 ## Title: |cffffd777Rota Certa|r
 ## Notes: Mapa com todos os grifos, barcos e zepelins: escolha a saída e a chegada e veja o caminho mais rápido, com o tempo de cada trecho.
 ## Author: Ismael Fernandes
-## Version: 1.3.0
+## Version: 1.4.0
 ## IconTexture: Interface\AddOns\RotaCerta\Icones\logo
 ## SavedVariables: RotaCertaDB
 ## SavedVariablesPerCharacter: RotaCertaChar

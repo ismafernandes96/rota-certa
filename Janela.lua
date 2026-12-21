@@ -324,7 +324,7 @@ end
 local function CriarOpcoes()
     opcoes = CreateFrame("Frame", nil, painel, "BackdropTemplate")
     opcoes:SetPoint("BOTTOMLEFT", 0, 32)
-    opcoes:SetSize(PAINEL, 204)
+    opcoes:SetSize(PAINEL, 286)
     opcoes:SetFrameLevel(painel:GetFrameLevel() + 40)
     opcoes:EnableMouse(true)
     Caixa(opcoes, true)
@@ -338,13 +338,17 @@ local function CriarOpcoes()
             RotaCertaDB.escala = v
             if not IsMouseButtonDown or not IsMouseButtonDown("LeftButton") then f:SetScale(v / 100) end
         end),
-        Marca(opcoes, -100, "Usar só os voos que eu já tenho", "soTenho", function() ns.sujo = true; Calcular(true) end),
-        Marca(opcoes, -126, "Considerar a Hearthstone", "pedra", function() Calcular(true) end),
+        Barra(opcoes, -102, "Tamanho do botão: %d", 22, 72, 2, function() return ns.TamanhoBotaoAtual() end, function(v)
+            ns.TamanhoBotao(v)
+        end),
+        Marca(opcoes, -146, "Usar só os voos que eu já tenho", "soTenho", function() ns.sujo = true; Calcular(true) end),
+        Marca(opcoes, -172, "Considerar a Hearthstone", "pedra", function() Calcular(true) end),
+        Marca(opcoes, -198, "Botão no minimapa (o OneForAll junta na barra)", "botaoMinimapa", function() ns.AplicarBotao() end),
     }
     -- a janela só muda de tamanho ao soltar a barra, senão ela foge do cursor
     opcoes.itens[2]:SetScript("OnMouseUp", function() f:SetScale(RotaCertaDB.escala / 100) end)
     opcoes.nota = ns.Texto(opcoes, 11, 0.7, 0.65, 0.54)
-    opcoes.nota:SetPoint("TOPLEFT", 14, -156); opcoes.nota:SetWidth(PAINEL - 28); opcoes.nota:SetJustifyH("LEFT")
+    opcoes.nota:SetPoint("TOPLEFT", 14, -230); opcoes.nota:SetWidth(PAINEL - 28); opcoes.nota:SetJustifyH("LEFT")
     opcoes:Hide()
 end
 local function AbrirOpcoes()
@@ -354,6 +358,11 @@ local function AbrirOpcoes()
     opcoes.nota:SetText(RotaCertaChar.leuMestre and "Seus voos são lidos no mestre de voo de cada continente."
         or "Fale uma vez com um mestre de voo em cada continente para eu saber quais voos você tem.")
     opcoes:Show()
+end
+-- clique direito no botão: abre a janela já com as opções à mostra
+function ns.AbrirOpcoesDoBotao()
+    if not f or not f:IsShown() then RotaCerta_Abrir() end
+    if f and f:IsShown() and not (opcoes and opcoes:IsShown()) then AbrirOpcoes() end
 end
 
 ------------------------------------------------------------------ janela
@@ -549,6 +558,7 @@ SLASH_ROTACERTA1, SLASH_ROTACERTA2 = "/rota", "/rotacerta"
 SlashCmdList.ROTACERTA = function(texto)
     texto = (texto or ""):match("^%s*(.-)%s*$")
     if texto == "botao" or texto == "botão" then ns.Iniciar(); ns.AlternarBotao() return end
+    if texto == "botao reset" or texto == "botão reset" then ns.Iniciar(); ns.CriarBotao(); ns.ResetarBotao() return end
     if texto == "info" then
         ns.Iniciar()
         local tem, nao = 0, 0
