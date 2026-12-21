@@ -263,7 +263,7 @@ local ev = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "TAXIMAP_OPENED", "HEARTHSTONE_BOUND" }) do pcall(ev.RegisterEvent, ev, e) end
 ev:SetScript("OnEvent", function(_, e)
     ns.Seguro(function()
-        if e == "PLAYER_LOGIN" then ns.Iniciar()
+        if e == "PLAYER_LOGIN" then ns.Iniciar(); ns.CriarBotao()
         elseif e == "TAXIMAP_OPENED" then ns.Iniciar(); C_Timer.After(0.3, function() ns.Seguro(ns.LerMestre) end)
         elseif e == "HEARTHSTONE_BOUND" then ns.Iniciar(); C_Timer.After(1, function() ns.Seguro(ns.GuardarCasa) end) end
     end)

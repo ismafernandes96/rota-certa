@@ -2,15 +2,21 @@
 ## Title: |cffffd777Rota Certa|r
 ## Notes: Mapa com todos os grifos, barcos e zepelins: escolha a saída e a chegada e veja o caminho mais rápido, com o tempo de cada trecho.
 ## Author: Ismael Fernandes
-## Version: 1.2.0
+## Version: 1.3.0
 ## IconTexture: Interface\AddOns\RotaCerta\Icones\logo
 ## SavedVariables: RotaCertaDB
 ## SavedVariablesPerCharacter: RotaCertaChar
 ## OptionalDeps: OneForAll
 ## AddonCompartmentFunc: RotaCerta_Abrir
 
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+
 Dados.lua
 Motor.lua
 Base.lua
 Mapa.lua
 Janela.lua
+Botao.lua

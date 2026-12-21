@@ -2,7 +2,7 @@
 
 Mapa com os grifos, barcos e zepelins do WoW Forever. Escolha aonde quer chegar e veja o caminho mais rápido, com o tempo de cada trecho.
 
-- **Abrir:** `/rota`, ou pelo menu de addons do minimapa. `/rota gadgetzan` já abre com a chegada escolhida.
+- **Abrir:** botão no minimapa, `/rota`, ou pelo menu de addons do minimapa. `/rota gadgetzan` já abre com a chegada escolhida.
 - **Clique esquerdo** no mapa: chegada. **Clique direito**: saída. Sem escolher saída, vale onde você está.
 - **Roda do mouse:** zoom. **Arrastar:** mover o mapa.
 - **Opções:** velocidade no chão, tamanho da janela, só os voos que você tem, Hearthstone.
@@ -12,6 +12,9 @@ Mapa com os grifos, barcos e zepelins do WoW Forever. Escolha aonde quer chegar 
 - **Grifo:** o tempo medido pelo OneForAll nos seus voos; sem medição, o comprimento do voo no cliente do jogo.
 - **Barco, zepelim e bonde:** o horário pelo relógio do servidor. Saindo de outro lugar, usa a espera média.
 - **No chão:** estimativa (marcada com "~"), pela distância e pela sua velocidade.
+
+## Novidades da 1.3.0
+- Botão no minimapa (igual ao do Guia de Itens da Sodoma): um clique abre o mapa de rotas. Dá para arrastar em volta do minimapa, e o OneForAll o coloca na barra dele. `/rota botao` esconde ou mostra.
 
 ## Novidades da 1.2.0
 - Visual em alta definição: linhas da rota lisas, com borda suave e sombra macia, sem serrilhado nas curvas.

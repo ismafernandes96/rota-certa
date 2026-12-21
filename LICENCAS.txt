@@ -8,3 +8,5 @@ Dados usados em Dados.lua (só os números; nenhum código, desenho ou imagem fo
 - Carbonite v12.1.0, Copyright 2007-2012 Carbon Based Creations, LLC e comunidade (GPL-3.0): passagens a pé entre as zonas.
   https://github.com/IrcDirk/Carbonite-Classic
 As imagens do mapa são as do próprio jogo. Os ícones foram desenhados para este addon.
+
+Bibliotecas em Libs/ (LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0): de seus autores, com as licenças que vêm em cada arquivo; as mesmas usadas pelo Guia de Itens da Sodoma.

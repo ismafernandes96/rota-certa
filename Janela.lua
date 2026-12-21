@@ -548,6 +548,7 @@ function RotaCerta_Abrir() Alternar() end
 SLASH_ROTACERTA1, SLASH_ROTACERTA2 = "/rota", "/rotacerta"
 SlashCmdList.ROTACERTA = function(texto)
     texto = (texto or ""):match("^%s*(.-)%s*$")
+    if texto == "botao" or texto == "botão" then ns.Iniciar(); ns.AlternarBotao() return end
     if texto == "info" then
         ns.Iniciar()
         local tem, nao = 0, 0
