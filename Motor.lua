@@ -246,18 +246,19 @@ function M.Buscar(de, ate, op)
     return { total = t[fim.i], passos = passos, usou = usou, chave = table.concat(assina, ">") }
 end
 
-local NOME_MODO = { barco = "Barco", zepelim = "Zepelim", bonde = "Bonde" }
+local L = ns.L
+local NOME_MODO = { barco = "R_BARCO", zepelim = "R_ZEPELIM", bonde = "R_BONDE" }
 local function Rotulo(r)
     local partes, jaVoo = {}, false
     for _, p in ipairs(r.passos) do
         if p.modo == "voo" then
-            if not jaVoo then partes[#partes + 1] = "grifo"; jaVoo = true end
-        elseif p.modo == "pedra" then partes[#partes + 1] = "Hearthstone"
-        elseif NOME_MODO[p.modo] then partes[#partes + 1] = p.modo .. (p.modo == "bonde" and "" or " p/ " .. p.ate.nome) end
+            if not jaVoo then partes[#partes + 1] = L.R_GRIFO; jaVoo = true end
+        elseif p.modo == "pedra" then partes[#partes + 1] = L.R_PEDRA
+        elseif NOME_MODO[p.modo] then partes[#partes + 1] = L[NOME_MODO[p.modo]]:format(p.ate.nome) end
     end
-    if #partes == 0 then return "Só pelo chão" end
+    if #partes == 0 then return L.R_CHAO end
     local s = table.concat(partes, " + ")
-    if s == "grifo" then return "Só grifo" end
+    if s == L.R_GRIFO then return L.R_SO_GRIFO end
     return s:sub(1, 1):upper() .. s:sub(2)
 end
 

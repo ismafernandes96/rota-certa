@@ -1,5 +1,6 @@
 -- Base da Rota Certa: posição do jogador, o que ele já tem de voo, tempos medidos e busca por nome.
 local NOME, ns = ...
+local L = ns.L
 
 ns.CEL_NOME = { [14380] = "Rut'theran Village", [14440] = "Feathermoon" }
 function ns.Zona(cel)
@@ -132,7 +133,7 @@ function ns.ZonaDoPonto(cont, x, y)
     return melhor
 end
 function ns.OndeEstou()
-    if IsInInstance and IsInInstance() then return nil, "Você está dentro de uma masmorra. Escolha a saída no mapa." end
+    if IsInInstance and IsInInstance() then return nil, L.EM_MASMORRA end
     local mapa = ns.MapaConhecido(C_Map.GetBestMapForUnit("player"))
     local x, y, _, cont = UnitPosition("player")
     if (not x or Secreto(x) or Secreto(cont)) and mapa then -- reserva: a posição dentro do mapa da zona
@@ -140,10 +141,10 @@ function ns.OndeEstou()
         x = nil
         if p and not Secreto(p.x) then cont, x, y = z[2], z[5] - p.y * (z[5] - z[3]), z[6] - p.x * (z[6] - z[4]) end
     end
-    if not x or Secreto(x) or Secreto(cont) then return nil, "O jogo não informou onde você está. Escolha a saída no mapa." end
+    if not x or Secreto(x) or Secreto(cont) then return nil, L.SEM_POSICAO end
     mapa = mapa or ns.ZonaDoPonto(cont, x, y)
-    if not mapa or ns.ZONAS[mapa][2] ~= cont then return nil, "Este lugar não está no mapa. Escolha a saída no mapa." end
-    return { nome = "Onde estou (" .. ns.Zona(mapa) .. ")", cont = cont, x = x, y = y, cel = ns.Celula(mapa, x, y), mapa = mapa, eu = true }
+    if not mapa or ns.ZONAS[mapa][2] ~= cont then return nil, L.FORA_DO_MAPA end
+    return { nome = L.ONDE_ESTOU_EM:format(ns.Zona(mapa)), cont = cont, x = x, y = y, cel = ns.Celula(mapa, x, y), mapa = mapa, eu = true }
 end
 
 -- velocidade no chão: aprende com a montaria (só é lida com a janela aberta)
@@ -224,17 +225,17 @@ function ns.Indice()
             end
         end
     end
-    for _, d in pairs(docas) do d.sub = (d.tipo == "barco" and "Porto: barco p/ " or "Zepelim p/ ") .. table.concat(d.destinos, ", ") end
+    for _, d in pairs(docas) do d.sub = (d.tipo == "barco" and L.SUB_PORTO or L.SUB_ZEPELIM):format(table.concat(d.destinos, ", ")) end
     for _, m in ipairs(ns.MASMORRAS) do
-        Por(m[1], "masmorra", { cont = m[2], x = m[3], y = m[4], cel = m[5], mapa = m[6], sub = "Masmorra, " .. ns.ZONAS[m[6]][1] })
+        Por(m[1], "masmorra", { cont = m[2], x = m[3], y = m[4], cel = m[5], mapa = m[6], sub = L.SUB_MASMORRA:format(ns.ZONAS[m[6]][1]) })
     end
     for id, z in pairs(ns.ZONAS) do
         if z[2] == 0 or z[2] == 1 or z[2] == 2991 then
             local v = porZona[id]
-            if v then Por(z[1], "zona", { cont = v.cont, x = v.x, y = v.y, cel = v.cel, mapa = id, sub = "Zona, chegando em " .. v.nome })
+            if v then Por(z[1], "zona", { cont = v.cont, x = v.x, y = v.y, cel = v.cel, mapa = id, sub = L.SUB_ZONA_VOO:format(v.nome) })
             else
                 local x, y = (z[3] + z[5]) / 2, (z[4] + z[6]) / 2
-                Por(z[1], "zona", { cont = z[2], x = x, y = y, cel = ns.Celula(id, x, y), mapa = id, sub = "Zona, até o meio dela" })
+                Por(z[1], "zona", { cont = z[2], x = x, y = y, cel = ns.Celula(id, x, y), mapa = id, sub = L.SUB_ZONA_MEIO })
             end
         end
     end

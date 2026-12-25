@@ -1,8 +1,28 @@
 ## Interface: 16001
-## Title: |cffffd777Rota Certa|r
-## Notes: Mapa com todos os grifos, barcos e zepelins: escolha a saída e a chegada e veja o caminho mais rápido, com o tempo de cada trecho.
+## Title: |cffffd777Right Route|r
+## Title-ptBR: |cffffd777Rota Certa|r
+## Title-esES: |cffffd777Ruta Certera|r
+## Title-esMX: |cffffd777Ruta Certera|r
+## Title-deDE: |cffffd777Richtige Route|r
+## Title-frFR: |cffffd777Bonne Route|r
+## Title-itIT: |cffffd777Rotta Giusta|r
+## Title-ruRU: |cffffd777Верный путь|r
+## Title-koKR: |cffffd777올바른 경로|r
+## Title-zhCN: |cffffd777正确路线|r
+## Title-zhTW: |cffffd777正確路線|r
+## Notes: Map with every flight path, boat and zeppelin: pick the start and the destination and see the fastest route, with the time of each leg.
+## Notes-ptBR: Mapa com todos os grifos, barcos e zepelins: escolha a saída e a chegada e veja o caminho mais rápido, com o tempo de cada trecho.
+## Notes-esES: Mapa con todos los vuelos, barcos y zepelines: elige la salida y la llegada y mira la ruta más rápida, con el tiempo de cada tramo.
+## Notes-esMX: Mapa con todos los vuelos, barcos y zepelines: elige la salida y la llegada y mira la ruta más rápida, con el tiempo de cada tramo.
+## Notes-deDE: Karte mit allen Flugpunkten, Schiffen und Zeppelinen: Start und Ziel wählen und die schnellste Route sehen, mit der Zeit jedes Abschnitts.
+## Notes-frFR: Carte de tous les trajets aériens, bateaux et zeppelins : choisissez le départ et l'arrivée et voyez le trajet le plus rapide, avec la durée de chaque étape.
+## Notes-itIT: Mappa con tutti i voli, le navi e gli zeppelin: scegli partenza e arrivo e vedi il percorso più veloce, con il tempo di ogni tratto.
+## Notes-ruRU: Карта всех точек полёта, кораблей и дирижаблей: выберите старт и цель и увидите самый быстрый маршрут со временем каждого участка.
+## Notes-koKR: 모든 비행 경로, 배, 비행선을 담은 지도: 출발지와 도착지를 고르면 구간별 시간과 함께 가장 빠른 경로를 보여줍니다.
+## Notes-zhCN: 包含所有飞行点、船只和飞艇的地图：选择出发地和目的地，查看最快路线和每段用时。
+## Notes-zhTW: 包含所有飛行點、船隻和飛艇的地圖：選擇出發地和目的地，查看最快路線和每段用時。
 ## Author: Ismael Fernandes
-## Version: 1.4.0
+## Version: 1.5.0
 ## IconTexture: Interface\AddOns\RotaCerta\Icones\logo
 ## SavedVariables: RotaCertaDB
 ## SavedVariablesPerCharacter: RotaCertaChar
@@ -14,6 +34,7 @@ Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
 Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
 Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 
+Idiomas.lua
 Dados.lua
 Motor.lua
 Base.lua

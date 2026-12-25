@@ -1,5 +1,6 @@
 -- Janela da Rota Certa. Nada é criado antes de abrir; fechada, o addon não roda nada.
 local _, ns = ...
+local L = ns.L
 local Mp, M = ns.Mapa, ns.Motor
 local MAPA_L, MAPA_A, PAINEL = 900, 600, 300
 local LARG, ALT = MAPA_L + PAINEL + 46, MAPA_A + 84
@@ -39,6 +40,7 @@ local function Botao(pai, texto, w, h, clique)
     b.t = ns.Texto(b, 12, 1, 0.84, 0.47)
     b.t:SetPoint("CENTER")
     b.t:SetText(texto)
+    b:SetWidth(math.max(w, math.ceil(b.t:GetStringWidth() or 0) + 20))
     Realce(b)
     b:SetScript("OnClick", function(...) ns.Seguro(clique, ...) end)
     return b
@@ -73,10 +75,10 @@ local function Calcular(mantem)
             agora = not saida and GetServerTime and GetServerTime() or nil,
             pedra = pedra,
         })
-        if #lista == 0 then Avisar("Não achei caminho até lá com os voos que você tem.", 1, 0.6, 0.4)
-        elseif saida then Avisar("Saindo de outro lugar: a espera do barco é a média.")
-        elseif naoSei and onde then Avisar("Hearthstone em " .. onde .. ": ainda não sei onde fica.")
-        elseif falta then Avisar("Hearthstone volta em " .. Tempo(falta) .. ".")
+        if #lista == 0 then Avisar(L.SEM_CAMINHO, 1, 0.6, 0.4)
+        elseif saida then Avisar(L.ESPERA_MEDIA)
+        elseif naoSei and onde then Avisar(L.PEDRA_NAO_SEI:format(onde))
+        elseif falta then Avisar(L.PEDRA_VOLTA:format(Tempo(falta)))
         else Avisar("") end
         for _, r in ipairs(lista) do if r.chave == antes then escolhida = r end end
         escolhida = escolhida or lista[1]
@@ -153,21 +155,21 @@ local function Sugerir()
 end
 
 ------------------------------------------------------------------ lista de passos
-local VERBO = { voo = "Grifo até %s", barco = "Barco até %s", zepelim = "Zepelim até %s", bonde = "Deeprun Tram até %s", pedra = "Hearthstone para %s" }
+local VERBO = { voo = L.VERBO_voo, barco = L.VERBO_barco, zepelim = L.VERBO_zepelim, bonde = L.VERBO_bonde, pedra = L.VERBO_pedra }
 local function Cor(p) local c = Mp.COR[p.modo]; return c[1], c[2], c[3] end
 local function Detalhe(p)
     if p.modo == "chao" then
-        if #p.por > 0 then return "por " .. table.concat(p.por, ", ") end
-        return RotaCertaChar.vel > 100 and "montado" or "correndo"
+        if #p.por > 0 then return L.POR:format(table.concat(p.por, ", ")) end
+        return RotaCertaChar.vel > 100 and L.MONTADO or L.CORRENDO
     elseif p.modo == "voo" then
         local v = {}
         for i = 2, #p.pontos - 1 do v[#v + 1] = p.pontos[i].nome end
-        local s = "de " .. p.de.nome .. (#v > 0 and ", passando por " .. table.concat(v, ", ") or "")
-        return s
-    elseif p.modo == "pedra" then return "10 s de uso e a tela de carregamento"
+        if #v > 0 then return L.DE_PASSANDO:format(p.de.nome, table.concat(v, ", ")) end
+        return L.DE:format(p.de.nome)
+    elseif p.modo == "pedra" then return L.PEDRA_DETALHE
     end
     local real = not saida
-    return (real and "espera " or "espera média ") .. Tempo(p.espera) .. ", viagem " .. Tempo(p.seg - p.espera)
+    return (real and L.ESPERA or L.ESPERA_MED):format(Tempo(p.espera), Tempo(p.seg - p.espera))
 end
 local function LinhaPasso(i)
     local l = linhas[i]
@@ -197,7 +199,7 @@ local function DesenharTotal(topo)
     q:ClearAllPoints()
     q:SetPoint("TOPLEFT", 0, -topo)
     q.t:SetText(Tempo(escolhida.total))
-    q.h:SetText(not saida and time and "você chega às " .. date("%H:%M", time() + math.floor(escolhida.total)) or "tempo de viagem")
+    q.h:SetText(not saida and time and L.CHEGA_AS:format(date("%H:%M", time() + math.floor(escolhida.total))) or L.TEMPO_VIAGEM)
     local x, larg = 1, PAINEL - 6
     for i, p in ipairs(escolhida.passos) do
         local t = q.partes[i]
@@ -216,8 +218,8 @@ local function DesenharTotal(topo)
 end
 
 function Desenhar()
-    caixas.saida.t:SetText(saida and saida.nome or marcador and marcador.nome or "Escolha a saída")
-    caixas.chegada.t:SetText(chegada and chegada.nome or "Escolha no mapa ou busque")
+    caixas.saida.t:SetText(saida and saida.nome or marcador and marcador.nome or L.ESCOLHA_SAIDA)
+    caixas.chegada.t:SetText(chegada and chegada.nome or L.ESCOLHA_CHEGADA)
     caixas.chegada.t:SetTextColor(1, chegada and 0.95 or 0.8, chegada and 0.85 or 0.5)
     painel.voltar:SetShown(saida ~= nil)
     for i = 1, 4 do
@@ -252,9 +254,9 @@ function Desenhar()
         local alvo = p.ate.nome
         if p.modo == "chao" then
             local q = escolhida.passos[i + 1]
-            if q and q.modo == "voo" then l.n:SetText("Mestre de voo de " .. alvo)
-            elseif q and q.rota then l.n:SetText((q.modo == "barco" and "Porto de " or q.modo == "bonde" and "Deeprun Tram em " or "Torre do zepelim: ") .. alvo)
-            else l.n:SetText("Vá até " .. alvo) end
+            if q and q.modo == "voo" then l.n:SetText(L.PASSO_MESTRE:format(alvo))
+            elseif q and q.rota then l.n:SetText((q.modo == "barco" and L.PASSO_PORTO or q.modo == "bonde" and L.PASSO_BONDE or L.PASSO_ZEPELIM):format(alvo))
+            else l.n:SetText(L.PASSO_IR:format(alvo)) end
         else l.n:SetText(VERBO[p.modo]:format(alvo)) end
         l.d:SetText(Detalhe(p))
         l.t:SetText((p.modo == "chao" and "~" or "") .. Tempo(p.seg))
@@ -277,16 +279,16 @@ end
 local function Marcar()
     local p = escolhida and escolhida.passos[1]
     if not p then return end
-    if p.modo == "pedra" then return Avisar("O 1º passo é usar a Hearthstone.") end
-    if InCombatLockdown() then return Avisar("Saia do combate para marcar no mapa.", 1, 0.6, 0.4) end
-    if WorldMapFrame and WorldMapFrame:IsShown() then return Avisar("Feche o mapa do jogo antes de marcar.", 1, 0.6, 0.4) end
+    if p.modo == "pedra" then return Avisar(L.MARCA_PEDRA) end
+    if InCombatLockdown() then return Avisar(L.MARCA_COMBATE, 1, 0.6, 0.4) end
+    if WorldMapFrame and WorldMapFrame:IsShown() then return Avisar(L.MARCA_FECHE, 1, 0.6, 0.4) end
     local d = p.modo == "chao" and p.ate or p.de
     local mapa = d.mapa or (chegada and d.nome == chegada.nome and chegada.mapa)
     local z = mapa and ns.ZONAS[mapa]
-    if not z or not C_Map.CanSetUserWaypointOnMap(mapa) then return Avisar("O jogo não deixa marcar esse ponto.", 1, 0.6, 0.4) end
+    if not z or not C_Map.CanSetUserWaypointOnMap(mapa) then return Avisar(L.MARCA_NAO, 1, 0.6, 0.4) end
     C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(mapa, (z[6] - d.y) / (z[6] - z[4]), (z[5] - d.x) / (z[5] - z[3])))
     if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
-    Avisar("Marcado no mapa: " .. d.nome .. ".", 0.56, 0.86, 0.48)
+    Avisar(L.MARCADO:format(d.nome), 0.56, 0.86, 0.48)
 end
 
 ------------------------------------------------------------------ opções
@@ -330,20 +332,20 @@ local function CriarOpcoes()
     Caixa(opcoes, true)
     local espera
     opcoes.itens = {
-        Barra(opcoes, -14, "Velocidade no chão: %d%%", 100, 220, 5, function() return RotaCertaChar.vel end, function(v)
+        Barra(opcoes, -14, L.OP_VELOCIDADE, 100, 220, 5, function() return RotaCertaChar.vel end, function(v)
             RotaCertaChar.vel, RotaCertaChar.velFixa = v, true
             if not espera then espera = true; C_Timer.After(0.2, function() espera = nil; ns.Seguro(Calcular, true) end) end
         end),
-        Barra(opcoes, -58, "Tamanho da janela: %d%%", 60, 130, 5, function() return RotaCertaDB.escala end, function(v)
+        Barra(opcoes, -58, L.OP_JANELA, 60, 130, 5, function() return RotaCertaDB.escala end, function(v)
             RotaCertaDB.escala = v
             if not IsMouseButtonDown or not IsMouseButtonDown("LeftButton") then f:SetScale(v / 100) end
         end),
-        Barra(opcoes, -102, "Tamanho do botão: %d", 22, 72, 2, function() return ns.TamanhoBotaoAtual() end, function(v)
+        Barra(opcoes, -102, L.OP_BOTAO, 22, 72, 2, function() return ns.TamanhoBotaoAtual() end, function(v)
             ns.TamanhoBotao(v)
         end),
-        Marca(opcoes, -146, "Usar só os voos que eu já tenho", "soTenho", function() ns.sujo = true; Calcular(true) end),
-        Marca(opcoes, -172, "Considerar a Hearthstone", "pedra", function() Calcular(true) end),
-        Marca(opcoes, -198, "Botão no minimapa (o OneForAll junta na barra)", "botaoMinimapa", function() ns.AplicarBotao() end),
+        Marca(opcoes, -146, L.OP_SO_TENHO, "soTenho", function() ns.sujo = true; Calcular(true) end),
+        Marca(opcoes, -172, L.OP_PEDRA, "pedra", function() Calcular(true) end),
+        Marca(opcoes, -198, L.OP_MINIMAPA, "botaoMinimapa", function() ns.AplicarBotao() end),
     }
     -- a janela só muda de tamanho ao soltar a barra, senão ela foge do cursor
     opcoes.itens[2]:SetScript("OnMouseUp", function() f:SetScale(RotaCertaDB.escala / 100) end)
@@ -355,8 +357,7 @@ local function AbrirOpcoes()
     if not opcoes then CriarOpcoes() end
     if opcoes:IsShown() then opcoes:Hide() return end
     for _, o in ipairs(opcoes.itens) do o:Atualizar() end
-    opcoes.nota:SetText(RotaCertaChar.leuMestre and "Seus voos são lidos no mestre de voo de cada continente."
-        or "Fale uma vez com um mestre de voo em cada continente para eu saber quais voos você tem.")
+    opcoes.nota:SetText(RotaCertaChar.leuMestre and L.NOTA_LIDOS or L.NOTA_FALE)
     opcoes:Show()
 end
 -- clique direito no botão: abre a janela já com as opções à mostra
@@ -368,11 +369,11 @@ end
 ------------------------------------------------------------------ janela
 function ns.Dica(d)
     if not f then return end
-    if not d then f.dica:SetText("Clique: chegada  ·  Botão direito: saída  ·  Roda: zoom  ·  Arrastar: mover") return end
+    if not d then f.dica:SetText(L.DICA_MAPA) return end
     local s = "|cffffd777" .. d.nome .. "|r  ·  "
     if d.tipo == "voo" then
-        s = s .. "Mestre de voo, " .. d.sub
-        if ns.TemVoo(d.mestre) == false then s = s .. "  ·  |cffff9966você ainda não tem este voo|r" end
+        s = s .. L.DICA_MESTRE:format(d.sub)
+        if ns.TemVoo(d.mestre) == false then s = s .. "  ·  |cffff9966" .. L.DICA_FALTA .. "|r" end
     else s = s .. d.sub end
     f.dica:SetText(s)
 end
@@ -430,7 +431,7 @@ local function Criar()
     f:Hide()
     local t = ns.Texto(f, 17, 1, 0.84, 0.47)
     t:SetPoint("TOPLEFT", 48, -15)
-    t:SetText("Rota Certa")
+    t:SetText(L.TITULO)
     local logo = f:CreateTexture(nil, "ARTWORK"); logo:SetSize(24, 24); logo:SetPoint("TOPLEFT", 18, -11); logo:SetTexture(ns.IC .. "logo", nil, nil, "TRILINEAR")
     local x = CreateFrame("Button", nil, f, "UIPanelCloseButton")
     x:SetPoint("TOPRIGHT", -6, -6)
@@ -449,9 +450,9 @@ local function Criar()
     painel = CreateFrame("Frame", nil, f)
     painel:SetPoint("TOPRIGHT", -14, -40)
     painel:SetSize(PAINEL, ALT - 54)
-    CaixaPonto("saida", 0, "SAÍDA")
-    CaixaPonto("chegada", -44, "CHEGADA")
-    painel.voltar = Botao(painel, "Onde estou", 84, 22, function() saida = nil; Calcular() end)
+    CaixaPonto("saida", 0, L.ROT_SAIDA)
+    CaixaPonto("chegada", -44, L.ROT_CHEGADA)
+    painel.voltar = Botao(painel, L.ONDE_ESTOU, 84, 22, function() saida = nil; Calcular() end)
     painel.voltar:SetPoint("RIGHT", caixas.saida, "RIGHT", -8, 0)
     painel.voltar:SetFrameLevel(caixas.saida:GetFrameLevel() + 3)
 
@@ -465,7 +466,7 @@ local function Criar()
     busca:SetAutoFocus(false)
     busca.dica = ns.Texto(busca, 12, 0.55, 0.5, 0.41)
     busca.dica:SetPoint("LEFT", 12, 0)
-    busca.dica:SetText("Buscar cidade, zona ou masmorra")
+    busca.dica:SetText(L.BUSCAR)
     busca:SetScript("OnTextChanged", function() ns.Seguro(Sugerir) end)
     busca:SetScript("OnEditFocusGained", function() ns.Seguro(Sugerir) end)
     busca:SetScript("OnEditFocusLost", function() C_Timer.After(0.15, function() if not busca:HasFocus() then sugestoes:Hide() end end) end)
@@ -509,7 +510,7 @@ local function Criar()
     end
     painel.vazio = ns.Texto(painel, 13, 0.76, 0.71, 0.59)
     painel.vazio:SetPoint("TOPLEFT", 6, -160); painel.vazio:SetWidth(PAINEL - 12); painel.vazio:SetJustifyH("LEFT")
-    painel.vazio:SetText("Clique num ponto do mapa para escolher aonde você quer chegar. A saída é sempre onde você está, até você escolher outra.")
+    painel.vazio:SetText(L.VAZIO)
 
     rolagem = CreateFrame("ScrollFrame", nil, painel)
     conteudo = CreateFrame("Frame", nil, rolagem)
@@ -520,9 +521,9 @@ local function Criar()
         local max = math.max(0, conteudo:GetHeight() - q:GetHeight())
         q:SetVerticalScroll(math.max(0, math.min(max, q:GetVerticalScroll() - d * 40)))
     end)
-    painel.marcar = Botao(painel, "Marcar o 1º passo no mapa", 200, 28, Marcar)
+    painel.marcar = Botao(painel, L.MARCAR, 200, 28, Marcar)
     painel.marcar:SetPoint("BOTTOMLEFT", 0, 0)
-    local op = Botao(painel, "Opções", 92, 28, AbrirOpcoes)
+    local op = Botao(painel, L.OPCOES, 92, 28, AbrirOpcoes)
     op:SetPoint("BOTTOMRIGHT", 0, 0)
 
     f:SetScript("OnShow", function()
@@ -557,23 +558,22 @@ function RotaCerta_Abrir() Alternar() end
 SLASH_ROTACERTA1, SLASH_ROTACERTA2 = "/rota", "/rotacerta"
 SlashCmdList.ROTACERTA = function(texto)
     texto = (texto or ""):match("^%s*(.-)%s*$")
-    if texto == "botao" or texto == "botão" then ns.Iniciar(); ns.AlternarBotao() return end
-    if texto == "botao reset" or texto == "botão reset" then ns.Iniciar(); ns.CriarBotao(); ns.ResetarBotao() return end
+    if texto == "botao" or texto == "botão" or texto == "button" then ns.Iniciar(); ns.AlternarBotao() return end
+    if texto == "botao reset" or texto == "botão reset" or texto == "button reset" then ns.Iniciar(); ns.CriarBotao(); ns.ResetarBotao() return end
     if texto == "info" then
         ns.Iniciar()
         local tem, nao = 0, 0
         for _, v in pairs(RotaCertaChar.voos) do if v then tem = tem + 1 else nao = nao + 1 end end
         local med = 0
         for _ in pairs(type(OneForAllDB) == "table" and OneForAllDB.flightTimes or {}) do med = med + 1 end
-        print("|cffffd777Rota Certa:|r voos que você tem: " .. tem .. ", que faltam: " .. nao .. ", tempos medidos pelo OneForAll: " .. med
-            .. ", velocidade: " .. RotaCertaChar.vel .. "%, erros: " .. #(RotaCertaDB.erros or {}))
+        print("|cffffd777" .. L.TITULO .. ":|r " .. L.INFO:format(tem, nao, med, RotaCertaChar.vel, #(RotaCertaDB.erros or {})))
         for _, e in ipairs(RotaCertaDB.erros or {}) do print("  " .. e) end
         return
     end
     if texto ~= "" then -- /rota gadgetzan
         ns.Iniciar()
         local d = ns.Procurar(texto, 1)[1]
-        if not d then print("|cffffd777Rota Certa:|r não achei \"" .. texto .. "\".") return end
+        if not d then print("|cffffd777" .. L.TITULO .. ":|r " .. L.NAO_ACHEI:format(texto)) return end
         if not f then ns.Seguro(Criar) end
         if not f:IsShown() then f:Show() end
         Campo("chegada")

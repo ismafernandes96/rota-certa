@@ -3,7 +3,8 @@
 -- Ctrl + roda do mouse (ou a barra "Tamanho do botão" nas Opções).
 -- Opcional: botão de minimapa padrão (LibDBIcon), que o OneForAll junta na barra dele.
 local _, ns = ...
-local NOME = "Rota Certa"
+local L = ns.L
+local NOME = "Rota Certa" -- chave interna do botão (não muda com o idioma, para não perder a posição salva)
 local IC = "Interface\\AddOns\\RotaCerta\\Icones\\"
 local MIN, MAX = 22, 72
 local solto
@@ -22,9 +23,9 @@ local function Icone()
     if not (LDB and DBIcon) then return end
     if not DBIcon:IsRegistered(NOME) then
         local obj = LDB:GetDataObjectByName(NOME) or LDB:NewDataObject(NOME, {
-            type = "launcher", label = NOME, text = NOME, icon = IC .. "logo",
+            type = "launcher", label = L.TITULO, text = L.TITULO, icon = IC .. "logo",
             OnClick = function() RotaCerta_Abrir() end,
-            OnTooltipShow = function(tt) tt:AddLine("|cffffd777Rota Certa|r"); tt:AddLine("Clique: abrir o mapa de rotas", 1, 1, 1) end,
+            OnTooltipShow = function(tt) tt:AddLine("|cffffd777" .. L.TITULO .. "|r"); tt:AddLine(L.DICA_BOTAO, 1, 1, 1) end,
         })
         DBIcon:Register(NOME, obj, RotaCertaDB.botao)
     end
@@ -136,7 +137,7 @@ function ns.AlternarBotao()
     end
     ns.AplicarBotao()
     local c = Config()
-    print("|cffffd777Rota Certa:|r botão " .. (c.escondido and "escondido. /rota botao mostra de novo." or "à mostra. Arraste para mover; Ctrl + roda do mouse muda o tamanho."))
+    print("|cffffd777" .. L.TITULO .. ":|r " .. (c.escondido and L.BOTAO_ESCONDIDO or L.BOTAO_MOSTRA))
 end
 function ns.ResetarBotao()
     local c = Config()
